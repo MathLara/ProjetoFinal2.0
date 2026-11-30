@@ -1,0 +1,9 @@
+target/
+.git/
+.idea/
+.mvn/wrapper/*.jar
+rustfs-data/
+grafana/
+compose.yaml
+.env
+*.md

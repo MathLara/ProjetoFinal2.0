@@ -1,0 +1,10 @@
+.idea/
+*.iml
+*.log
+.vscode/
+**/.vite-cache/
+server/rustfs-data/
+logs/
+uploads/
+/.env
+/data/

@@ -1,0 +1,115 @@
+name: pw44s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: pw44s-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pw44s}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}
+      TZ: America/Sao_Paulo
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - database
+
+  rustfs:
+    image: rustfs/rustfs:1.0.1
+    container_name: pw44s-rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:?defina STORAGE_SECRET_KEY no arquivo .env}
+      RUSTFS_VOLUMES: "/data"
+      RUSTFS_ADDRESS: "0.0.0.0:9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: "0.0.0.0:9001"
+    volumes:
+      - ./data/rustfs:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    restart: unless-stopped
+    networks:
+      - database
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: pw44s-mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+    networks:
+      - database
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    image: pw44s-server
+    container_name: pw44s-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_started
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-pw44s}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      CLIENT_URL: ${PUBLIC_CLIENT_URL:-http://localhost:8100}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      STORAGE_ENABLED: "true"
+      STORAGE_ENDPOINT: http://rustfs:9000
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-rustfsadmin}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      TZ: America/Sao_Paulo
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    volumes:
+      - api-logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - database
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${PUBLIC_API_URL:-http://localhost:8080}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    image: pw44s-client
+    container_name: pw44s-client
+    depends_on:
+      - api
+    ports:
+      - "8100:80"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  api-logs:
+
+networks:
+  database:
+    driver: bridge

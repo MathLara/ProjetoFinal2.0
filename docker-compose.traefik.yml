@@ -1,0 +1,29 @@
+services:
+  api:
+    ports: !reset []
+    networks:
+      - database
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.pw44s-api.rule=Host(`${API_HOST:?defina API_HOST no .env}`)"
+      - "traefik.http.routers.pw44s-api.entrypoints=websecure"
+      - "traefik.http.routers.pw44s-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.pw44s-api.loadbalancer.server.port=8080"
+
+  client:
+    ports: !reset []
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.pw44s-client.rule=Host(`${APP_HOST:?defina APP_HOST no .env}`)"
+      - "traefik.http.routers.pw44s-client.entrypoints=websecure"
+      - "traefik.http.routers.pw44s-client.tls.certresolver=letsencrypt"
+      - "traefik.http.services.pw44s-client.loadbalancer.server.port=80"
+
+networks:
+  web:
+    external: true
