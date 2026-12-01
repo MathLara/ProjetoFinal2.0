@@ -18,7 +18,7 @@ Programas necessários: Java 21, Node 22 e Docker Desktop (aberto).
 ./mvnw spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-No Windows, use `mvnw.cmd` no lugar de `./mvnw`. O perfil `local` usa um H2 em memória (modo PostgreSQL) e o Flyway cria as tabelas e carrega os dados de exemplo. Ele também sobe o `server/compose.yaml` (Grafana, RustFS e Mailpit), por isso o Docker precisa estar aberto.
+No Windows, use `mvnw.cmd` no lugar de `./mvnw`. O perfil `local` usa um H2 em memória (modo PostgreSQL) e o Flyway cria as tabelas e carrega os dados de exemplo. Ele também sobe o `server/compose.yaml` (RustFS e Mailpit), por isso o Docker precisa estar aberto.
 
 **Client**, na pasta `client`:
 
@@ -34,7 +34,6 @@ Abre em `http://localhost:5173` e usa a API em `http://localhost:8080` (ou o val
 | Swagger | http://localhost:8080/swagger-ui/index.html |
 | E-mails enviados pela API (Mailpit) | http://localhost:8025 |
 | Console do RustFS | http://localhost:9001 (`rustfsadmin` / `rustfsadmin`) |
-| Grafana | http://localhost:3000 (`admin` / `admin`) |
 
 ### Tudo em contêineres
 
@@ -100,7 +99,6 @@ Fora do perfil `local` a API usa PostgreSQL, configurado por `DB_URL`, `DB_USER`
 - **1 a 3:** Swagger, permissões de usuário e rotas por perfil no client.
 - **4 e 5:** login com o Google. Informe o Client ID em `client/.env` (`VITE_GOOGLE_CLIENT_ID`) e no server (`GOOGLE_CLIENT_ID`). A API valida o ID Token em `POST /auth-social`.
 - **6 e 7:** upload da imagem do produto no RustFS (compatível com S3), em Administração → Produtos. O bucket é `commons`.
-- **9:** logs, métricas e traces com OpenTelemetry e Grafana, só no perfil `local`. Para gerar dados, chame `/slow` e `/greet/seunome`. O dashboard está na pasta Aula09.
 - **10:** IA com Spring AI e Ollama local. Instale o Ollama, rode `ollama pull llama3.2` e use o menu Inteligência Artificial. Sem o Ollama, a API sobe normalmente e esses endpoints respondem 503. OpenAI e DeepSeek não foram usados.
 - **11:** Dockerfiles do server e do client e o `docker-compose.yml`.
 - **12:** exemplos de PyScript. Na pasta `pyscript`, rode `python -m http.server 8090` e abra http://localhost:8090.

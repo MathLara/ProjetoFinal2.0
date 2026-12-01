@@ -69,7 +69,6 @@ public class WebSecurity {
                 .requestMatchers(actuatorPermitAll
                         ? new String[]{"/actuator/**"}
                         : new String[]{"/actuator/health", "/actuator/health/**", "/actuator/info"}).permitAll()
-                .requestMatchers(HttpMethod.GET, "/", "/greet/**", "/slow").permitAll()
                 .requestMatchers("/products/**", "/categories/**").hasAuthority("ROLE_ADMIN")
                 .requestMatchers("/admin/usuarios/**").hasAuthority("ROLE_ADMIN")
                 .requestMatchers(HttpMethod.GET, "/admin/pedidos/**", "/admin/dashboard/**")

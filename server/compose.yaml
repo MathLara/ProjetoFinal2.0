@@ -1,14 +1,4 @@
 services:
-  grafana-lgtm:
-    image: 'grafana/otel-lgtm:0.26.0'
-    ports:
-      - '3000:3000'
-      - '4317:4317'
-      - '4318:4318'
-    volumes:
-      - ./grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/aula09.yaml:ro
-      - ./grafana/dashboards:/otel-lgtm/dashboards-aula09:ro
-
   mailpit:
     image: 'axllent/mailpit:v1.21'
     ports:

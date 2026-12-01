@@ -2,9 +2,6 @@
 <configuration>
     <include resource="org/springframework/boot/logging/logback/base.xml"/>
 
-    <appender name="OTEL" class="io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender">
-    </appender>
-
     <property name="AUDIT_DIR" value="${AUDIT_LOG_DIR:-logs}"/>
     <appender name="AUDITORIA_ARQUIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${AUDIT_DIR}/auditoria.log</file>
@@ -23,6 +20,5 @@
 
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
-        <appender-ref ref="OTEL"/>
     </root>
 </configuration>
